@@ -216,9 +216,9 @@
 
   (defun my/marginalia-annotate-file-simple (cand)
     "精简的文件注解函数：仅显示 [文件大小] 和 [修改时间]"
-    (when-let ((attributes (file-attributes (substitute-in-file-name
-                                             (marginalia--full-candidate cand))
-                                            'integer)))
+    (when-let* ((attributes (file-attributes (substitute-in-file-name
+                                              (marginalia--full-candidate cand))
+                                             'integer)))
       (marginalia--fields
        ((file-size-human-readable (file-attribute-size attributes))
         :face 'marginalia-size :width -7)
