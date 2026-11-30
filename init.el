@@ -268,7 +268,7 @@
   :ensure t
   :bind (;; 全局唤醒动作菜单 (键盘流的“右键菜单”)
          ("C-." . embark-act)
-	 ("M-o" . embark-act)
+	 ("C-c ." . embark-act)
          ;; 默认智能操作（比如在 URL 上直接调用浏览器打开）
          ("C-;" . embark-dwim)
          ;; 让 Vertico 弹窗处于激活状态时，也能随时用 C-. 呼出操作
