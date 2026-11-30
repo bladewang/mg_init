@@ -1,5 +1,8 @@
-;; for Emacs 2.9
-(setq gc-cons-threshold (* 50 1000 1000))
+;;; init.el --- Personal configuration -*- lexical-binding: t -*-
+;; for Emacs 3.1
+(setq warning-minimum-level :error)
+
+(setq gc-cons-threshold (* 128 1000 1000))
 
 (setq inhibit-startup-screen t)
 (setq confirm-kill-emacs 'yes-or-no-p)
@@ -87,35 +90,228 @@
   ;; (setq exec-path-from-shell-variables-to-exclude '("TERM" "LS_COLORS"))
   )
 
-(use-package counsel
-  :ensure t
-  :config
-  (counsel-mode)
-  (ivy-mode)
-  (setq ivy-use-virtual-buffers        t
-	ivy-count-format      "(%d/%d) "
-	enable-recursive-minibuffers   t
-	minibuffer-depth-indicate-mode t)
-  :bind
-  ("C-M-s" . 'swiper-isearch)
-  ("C-x C-M-f" . 'counsel-fzf))
 
-(use-package fzf
+;; =====================================================================
+;; 1. 垂直界面展示：Vertico
+;; =====================================================================
+(use-package savehist
+  :init
+  (savehist-mode 1))
+
+(use-package vertico
   :ensure t
-  :defer t
-  ;;:bind
-  ;; Don't forget to set keybinds!
+  :pin melpa
+  :init
+  (vertico-mode 1)
   :config
-  (setq fzf/args "-x --color dark --print-query --margin=1,0 --no-hscroll"
-        fzf/executable "fzf"
-        fzf/git-grep-args "-i --line-number %s"
-        ;; command used for `fzf-grep-*` functions
-        ;; example usage for ripgrep:
-        ;; fzf/grep-command "rg --no-heading -nH"
-        fzf/grep-command "grep -nrH"
-        ;; If nil, the fzf buffer will appear at the top of the window
-        fzf/position-bottom t
-        fzf/window-height 15))
+  ;; 屏蔽当前模式下不可用的命令
+  (setq read-extended-command-predicate #'command-completion-default-include-p)
+  ;;; 开启无限循环滚动（当光标到最底部时自动回到最顶部）
+  ;;(setq vertico-cycle t)
+  :custom-face
+  (vertico-current ((t (:background "black" :foreground "gray")))))
+
+(use-package vertico-directory
+  :after vertico
+  :ensure nil  ;; 随 vertico 自带，设为 nil 避免重复下载
+  :bind (:map vertico-map
+              ("RET" . vertico-directory-enter)
+              ("DEL" . vertico-directory-delete-char)
+              ("M-DEL" . vertico-directory-delete-word))
+  :hook
+  ;; 输入 `~/` 或 `/` 切换根目录时，自动清理掉前面被阴影覆盖的旧路径
+  (rfn-eshadow-update-overlay . vertico-directory-tidy))
+
+;; 启用 Corfu：在光标原地弹出精致的候选列表，并自动接管 completion-at-point
+(use-package corfu
+  :ensure t
+  :custom
+  ;; 开启循环选择（按 C-n 到底部后自动回到顶部）
+  ;(corfu-cycle t)
+  ;; 允许在补全弹窗中用空格分隔关键词，触发 Orderless 模糊匹配！
+  (corfu-separator ?\s)
+  ;; 如果你希望像现代 IDE 一样边打字边自动弹出补全（无需手动按 TAB），可取消下面两行注释：
+  ;; (corfu-auto t)
+  ;; (corfu-auto-delay 0.2)
+  :custom-face
+  :bind
+  (:map corfu-map
+        ;; 按空格键插入分隔符（而非直接确认上屏），从而实现多关键词无序模糊搜索
+        ("SPC" . corfu-insert-separator)
+        ;; 习惯用 C-n / C-p 或方向键选择，按 TAB 或回车上屏
+        ("TAB" . corfu-insert)
+        ([tab] . corfu-insert))
+  :init
+  ;; 优化 TAB 键行为：优先缩进，如果已经缩进到位则直接触发 completion-at-point
+  ;(setq tab-always-indent 'complete)
+  (global-corfu-mode 1))
+
+;; =====================================================================
+;; 2. 神级模糊匹配：Orderless
+;; =====================================================================
+(use-package orderless
+  :ensure t
+  :pin melpa
+  :config
+  ;; 开启快捷键前缀/后缀微调匹配模式（无需全局切换，针对单个词即时生效）
+  (setq orderless-style-dispatchers
+        '(orderless-affix-dispatch)) ; 启用内置的标准前后缀分发器
+  ;; 自定义前后缀符号含义：
+  ;; - 开头或结尾加 `=` ：纯字面量匹配（不把 . * ? 当作正则，例如 `foo.bar=`）
+  ;; - 开头或结尾加 `~` ：极致模糊/首字母跳跃匹配（类似 flex，例如 `fb~` 匹配 `foo_bar`）
+  ;; - 开头或结尾加 `!` ：排除/取反匹配（例如 `!test`）
+  ;; - 开头或结尾加 `,` ：首字母缩写匹配（例如 `fb,` 匹配 `foo-bar`）
+  ;;
+  ;;
+  ;; 如果待匹配的原文中本身就包含 !、=、~、^、& 这些修饰符，有以下 3 种处理方式：
+  ;; 
+  ;; 1. 只在“开头”或“结尾”出现时才触发（中间出现直接输入即可）
+  ;; 
+  ;; orderless-affix-dispatch 顾名思义是前后缀调度器，它只检测单个搜索词的最开头或最末尾。
+  ;; • 如果这些符号出现在单词中间，比如 foo=bar、a~b、C++、!important 以外的 not!here，它们不会被当作修饰符，直接按普通字符输入即可。
+  ;; 
+  ;; 2. 符号在开头或结尾时：用 = 显式声明为字面量（最快捷）
+  ;; 
+  ;; 如果待匹配的原文确实以这些符号开头或结尾（例如你想搜索 Emacs 中的破坏性函数 nreverse 之外的 setcar! 或变量 *foo*，或者以 = 开头的字符串 =value）：
+  ;;    • 在最前面加一个 =：因为 orderless-affix-dispatch 只剥离最外层的修饰符，里面的符号会原封不动地交给 orderless-literal（纯字面量匹配）。
+  ;; 	• 想匹配原文 !important：输入 =!important（第一个 = 触发字面量模式，后面的 !important 会作为纯文本完整匹配）。
+  ;; 	• 想匹配原文 =100：输入 ==100（第一个 = 触发字面量模式，第二个 = 被当作普通字符）。
+  ;; 	• 想匹配以 ~ 结尾的备份文件 init.el~：输入 =init.el~（开头的 = 已经消费了修饰符位置，末尾的 ~ 会被当作普通字符匹配）。
+  ;; 
+  ;; 3. 临时用正则或转义（兜底方案）
+  ;; • 用正则占位：Orderless 默认模式就是正则表达式，可以用字符集 [!] 或 [=] 包裹特殊字符，例如输入 [!]important 或 init\.el[~]，这样它就不再位于词首/词尾，从而绕过前后缀检测。
+
+  :init
+  ;; 让 Emacs 核心补全机制全面采用 Orderless 算法
+  (setq completion-styles '(orderless basic)
+        completion-category-defaults nil
+        completion-category-overrides '((file (styles partial-completion))))
+  :hook
+  (minibuffer-setup . (lambda ()
+                        (when (memq this-command '(execute-extended-command embark-act))
+                          (insert "~")))))
+
+(use-package vertico-prescient
+  :ensure t
+  :after (vertico orderless)
+  :init
+  ;; 黄金法则：禁用自带过滤，把强大的模糊搜索权完全留给 Orderless
+  (setq vertico-prescient-enable-filtering nil)
+  ;; 重新确保 orderless 位于 completion-styles 首位
+  (setq completion-styles '(orderless basic))
+  :config
+  (vertico-prescient-mode 1)
+  (prescient-persist-mode 1))
+
+;; =====================================================================
+;; 3. 侧边栏精美注解：Marginalia
+;; =====================================================================
+(use-package marginalia
+  :ensure t
+  :pin melpa
+  :init
+  ;; 开启后，M-x 会在右侧显示快捷键和文档，C-x C-f 会显示文件权限和大小
+  (marginalia-mode 1)
+  :config
+
+  (defun my/marginalia-annotate-file-simple (cand)
+    "精简的文件注解函数：仅显示 [文件大小] 和 [修改时间]"
+    (when-let ((attributes (file-attributes (substitute-in-file-name
+                                             (marginalia--full-candidate cand))
+                                            'integer)))
+      (marginalia--fields
+       ((file-size-human-readable (file-attribute-size attributes))
+        :face 'marginalia-size :width -7)
+       ((marginalia--time (file-attribute-modification-time attributes))
+        :face 'marginalia-date :width -12))))
+
+  (setf (alist-get 'file marginalia-annotators)
+        '(my/marginalia-annotate-file-simple builtin none)))
+
+;; =====================================================================
+;; 4. 增强型搜索与预览命令：Consult
+;; =====================================================================
+(use-package recentf
+  :ensure nil
+  :init
+  (recentf-mode 1)
+  :config
+  (setq recentf-max-saved-items 200)
+  ;; 排除掉无需记录的临时文件或自动保存文件
+  (add-to-list 'recentf-exclude "\\.git/.*\\'")
+  (add-to-list 'recentf-exclude "/elpa/.*\\'"))
+
+(use-package consult
+  :ensure t
+  :bind (;; 平替 ivy-switch-buffer (整合了 Buffer、最近打开文件、书签)
+         ("C-x b" . consult-buffer)
+         ;; 平替 swiper (当前文件内实时搜索)
+         ("C-M-s" . consult-line)
+         ;; 平替 counsel-rg (全局项目全局 ripgrep 搜索，请确保系统已安装 rg)
+         ("C-c r" . consult-ripgrep)
+	 ;; counsel-fzf 平替，even better
+	 ("C-x C-M-f" . consult-fd)
+         ;; 额外赠送：精美的当前 Buffer 纲要/函数大纲跳转
+         ("M-g i" . consult-imenu))
+  :config
+  (setq	enable-recursive-minibuffers t)
+  (minibuffer-depth-indicate-mode 1)
+
+  ;; (setq consult-preview-key 'any) ;; 优化配置：在 minibuffer 滚动候选词时，主界面会实时“动态预览”对应内容
+  (setq consult-preview-key nil)
+  )
+
+;; =====================================================================
+;; 5. 上下文菜单与导出（ivy-occur 平替）：Embark
+;; =====================================================================
+(use-package embark
+  :ensure t
+  :bind (;; 全局唤醒动作菜单 (键盘流的“右键菜单”)
+         ("C-." . embark-act)
+	 ("M-o" . embark-act)
+         ;; 默认智能操作（比如在 URL 上直接调用浏览器打开）
+         ("C-;" . embark-dwim)
+         ;; 让 Vertico 弹窗处于激活状态时，也能随时用 C-. 呼出操作
+         :map vertico-map
+         ("C-." . embark-act)
+         ("M-o" . embark-act)
+	 ("C-c C-o" . embark-export)
+         (;; use below key binding, or just press C-u C-. to get the same effect
+	  "C-M-o" . (lambda ()
+                      (interactive)
+                      (let ((embark-quit-after-action nil))
+                        (call-interactively #'embark-act)))))
+  :custom
+  ;; 核心改造：用 Vertico 列表代替丑陋的默认底部网格弹窗！
+  (embark-indicators
+   '(embark-minimal-indicator  ; 仅在右上角/Echo区域极简提示当前目标类型
+     embark-highlight-indicator
+     embark-isearch-highlight-indicator))
+  ;; 告诉 Embark 使用标准的补全界面（即 Vertico）来展示动作列表
+  (embark-prompter 'embark-completing-read-prompter)
+  ;:init
+  ; 用一个精美、可折叠的底层弹窗来展示 Embark 的动作快捷键指南
+  ;(setq prefix-help-command #'embark-prefix-help-command)
+  )
+
+;; 桥接插件：让 Embark 能够彻底理解 Consult 产生的数据结构
+(use-package embark-consult
+  :ensure t
+  :pin melpa
+  :after (embark consult)
+  :hook
+  (embark-collect-mode . consult-preview-at-point-mode))
+
+;; =====================================================================
+;; 6. 原地批量编辑支持：Wgrep
+;; =====================================================================
+(use-package wgrep
+  :ensure t
+  :config
+  ;; 当你在导出的 Grep Buffer 里改完代码按 C-c C-c 时，
+  ;; 自动在后台把所有关联的物理文件保存，无需手动一个个去敲 C-x C-s
+  (setq wgrep-auto-save-buffer t))
+
 
 (use-package register-jump
   :vc (:fetcher github :repo leoliu/register-jump.el)
@@ -259,16 +455,21 @@
   (:map  meow-insert-state-keymap
 	 ("ESC" . 'meow-insert-exit)))
 
-(use-package undo-tree
+(use-package undo-fu
   :ensure t
-  :defer t
+  :bind (("C-/" . undo-fu-only-undo)
+         ("C-_" . undo-fu-only-redo)
+         ))
+
+(use-package vundo
+  :ensure t
+  :bind ("C-x u" . vundo)
   :init
-  (setq undo-tree-auto-save-history nil)
-  :commands undo-tree-visualize
+  (setq undo-limit         32000000)
+  (setq undo-strong-limit  64000000)
+  (setq undo-outer-limit  640000000)
   :config
-  (global-undo-tree-mode)
-  :bind
-  ("C-x u" . 'undo-tree-visualize))
+  (setq vundo-compact-display nil))
 
 (use-package ace-window
   :ensure t
@@ -361,14 +562,12 @@
   ;;; packages in elpa & melpa-stable
   '(ag                    ;A front-end for ag ('the silver searcher'), the C ack replacement.
     ;ace-window            ;Quickly switch windows.
-    ;undo-tree             ;Treat undo history as a tree
     wgrep-ag              ;Writable ag buffer and apply the changes to files
     zoom                  ;Fixed and automatic balanced window layout
     pyim                  ;A Chinese input method support quanpin, shuangpin, wubi, cangjie and rime.
     pyim-basedict         ;The default pinyin dict of pyim
     ;dired-single          ;Reuse the current dired buffer to visit a directory (not in elpa already)
     evil                  ;Extensible Vi layer for Emacs.
-    counsel-tramp         ;Tramp ivy interface for ssh, docker, vagrant.
     benchmark-init        ;Benchmarks Emacs require and load calls
     afternoon-theme       ;Dark color theme with a deep blue background
     monokai-theme         ;A fruity color theme for Emacs.
@@ -378,7 +577,6 @@
     sexy-monochrome-theme ;A sexy dark Emacs >= 24 theme for your sexy code
     tao-theme             ; package provides two parametrized uncoloured color themes for Emacs: tao-yin and tao-yang.
     ;use-package           ;A configuration macro for simplifying your .emacs
-    ;counsel               ;Various completion functions using Ivy
     ;magit                 ;A Git porcelain inside Emacs.
     vundo                 ;Visual undo tree
     ;;; some other packages
