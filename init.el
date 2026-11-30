@@ -608,7 +608,7 @@
     ;geiser-mit            ;MIT/GNU Scheme's implementation of the geiser protocols
     ;geiser-racket         ;Support for Racket in Geiser
     ;sml-mode              ;Major mode for editing (Standard) ML
-    lispy                 ;vi-like Paredit
+    ;lispy                 ;vi-like Paredit
     vlf                   ;View Large Files
     qrencode              ;QRCode encoder
     gnu-elpa-keyring-update         ;Emacs's GPG keyring for GNU ELPA
