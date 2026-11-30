@@ -707,24 +707,10 @@
      default))
  '(display-time-24hr-format t)
  '(large-file-warning-threshold nil)
- '(package-selected-packages
-   '(0blayout 0x0 afternoon-theme ag ample-theme arduino-mode aria2
-	      benchmark-init blimp bqn-mode
-	      color-theme-sanityinc-tomorrow
-	      darktooth-theme deft dired-single easysession evil
-	      exec-path-from-shell f fzf ghostel
-	      gnu-elpa-keyring-update gptel gptel-agent gptel-inline
-	      haskell-mode haskell-ts-mode howm i-ching j-mode
-	      key-assist kv lispy magit markdown-mode markdown-ts-mode
-	      material-theme meow monokai-theme multi-vterm
-	      nimbus-theme nov nova-theme org-roam pdf-tools
-	      phoenix-dark-mono-theme pyim-basedict qrencode
-	      quelpa-use-package ragmacs register-jump rg
-	      sexy-monochrome-theme sicp sml-mode solarized-theme
-	      tao-theme tsc typescript-mode vc-use-package
-	      vlf vundo w3m websocket wgrep-ag zoom zoxide))
+ '(package-selected-packages nil)
  '(package-vc-selected-packages
    '((ragmacs :vc-backend Git :url
 	      "https://github.com/positron-solutions/ragmacs"))))
 (put 'scroll-left 'disabled nil)
 (put 'magit-diff-edit-hunk-commit 'disabled nil)
+
