@@ -277,12 +277,14 @@
          ("M-o" . embark-act)
 	 ("C-c C-o" . embark-export)
          (;; use below key binding, or just press C-u C-. to get the same effect
-	  "C-M-o" . (lambda ()
-                      (interactive)
-                      (let ((embark-quit-after-action nil))
-                        (call-interactively #'embark-act)))))
+	  "C-M-o" . my/embark-act-stay))
 
   :config
+  (defun my/embark-act-stay ()
+    (interactive)
+    (let ((embark-quit-after-action nil))
+      (call-interactively #'embark-act)))
+
   (defun embark-which-key-indicator ()
     "使用 which-key 显示 Embark 动作菜单。"
     (require 'which-key)
