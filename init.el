@@ -692,7 +692,7 @@
  '(package-selected-packages
    '(0blayout 0x0 afternoon-theme ag ample-theme arduino-mode aria2
 	      benchmark-init blimp bqn-mode
-	      color-theme-sanityinc-tomorrow counsel-tramp
+	      color-theme-sanityinc-tomorrow
 	      darktooth-theme deft dired-single easysession evil
 	      exec-path-from-shell f fzf ghostel
 	      gnu-elpa-keyring-update gptel gptel-agent gptel-inline
@@ -703,7 +703,7 @@
 	      phoenix-dark-mono-theme pyim-basedict qrencode
 	      quelpa-use-package ragmacs register-jump rg
 	      sexy-monochrome-theme sicp sml-mode solarized-theme
-	      tao-theme tsc typescript-mode undo-tree vc-use-package
+	      tao-theme tsc typescript-mode vc-use-package
 	      vlf vundo w3m websocket wgrep-ag zoom zoxide))
  '(package-vc-selected-packages
    '((ragmacs :vc-backend Git :url
