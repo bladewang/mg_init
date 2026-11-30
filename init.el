@@ -281,17 +281,35 @@
                       (interactive)
                       (let ((embark-quit-after-action nil))
                         (call-interactively #'embark-act)))))
+
+  :config
+  (defun embark-which-key-indicator ()
+    "使用 which-key 显示 Embark 动作菜单。"
+    (require 'which-key)
+    (lambda (&optional keymap targets prefix)
+      (if (null keymap)
+          (which-key--hide-popup-ignore-command)
+	(which-key--show-keymap
+	 (if (eq (plist-get (car targets) :type) 'embark-become)
+             "Become"
+           (format "Act on %s '%s'%s"
+                   (plist-get (car targets) :type)
+                   (embark--truncate-target (plist-get (car targets) :target))
+                   (if (cdr targets) "…" "")))
+	 (if prefix
+             (pcase (lookup-key keymap prefix 'accept-default)
+               ((and (pred keymapp) km) km)
+               (_ (key-binding prefix 'accept-default)))
+           keymap)
+	 nil nil t (lambda (binding)
+                     (not (string-suffix-p "-argument" (cdr binding))))))))
   :custom
-  ;; 核心改造：用 Vertico 列表代替丑陋的默认底部网格弹窗！
   (embark-indicators
-   '(embark-minimal-indicator  ; 仅在右上角/Echo区域极简提示当前目标类型
+   '(embark-which-key-indicator
      embark-highlight-indicator
      embark-isearch-highlight-indicator))
-  ;; 告诉 Embark 使用标准的补全界面（即 Vertico）来展示动作列表
-  (embark-prompter 'embark-completing-read-prompter)
-  ;:init
-  ; 用一个精美、可折叠的底层弹窗来展示 Embark 的动作快捷键指南
-  ;(setq prefix-help-command #'embark-prefix-help-command)
+
+  (embark-prompter 'embark-keymap-prompter)
   )
 
 ;; 桥接插件：让 Embark 能够彻底理解 Consult 产生的数据结构
