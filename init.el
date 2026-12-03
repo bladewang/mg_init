@@ -257,8 +257,19 @@
   (setq	enable-recursive-minibuffers t)
   (minibuffer-depth-indicate-mode 1)
 
+  :custom
+  (consult-fd-args
+   '((if (executable-find "fdfind" 'remote) "fdfind" "fd")
+     "--color=never -H -F"))
+
   ;; (setq consult-preview-key 'any) ;; 优化配置：在 minibuffer 滚动候选词时，主界面会实时“动态预览”对应内容
   (setq consult-preview-key nil)
+  )
+
+(use-package consult-zoxide
+  :ensure t
+  :pin melpa
+  :defer
   )
 
 ;; =====================================================================
