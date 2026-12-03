@@ -287,7 +287,7 @@
          ("C-." . embark-act)
          ("M-o" . embark-act)
 	 ("C-c C-o" . embark-export)
-         (;; use below key binding, or just press C-u C-. to get the same effect
+         (;; use below key binding, or just press `q` in embark menu first to get the same effect
 	  "C-M-o" . my/embark-act-stay))
 
   :config
