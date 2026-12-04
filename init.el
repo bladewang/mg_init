@@ -262,8 +262,8 @@
    '((if (executable-find "fdfind" 'remote) "fdfind" "fd")
      "--color=never -H -F"))
 
-  ;; (setq consult-preview-key 'any) ;; 优化配置：在 minibuffer 滚动候选词时，主界面会实时“动态预览”对应内容
-  (setq consult-preview-key nil)
+  ;; (consult-preview-key 'any) ;; 优化配置：在 minibuffer 滚动候选词时，主界面会实时“动态预览”对应内容
+  (consult-preview-key nil)
   )
 
 (use-package consult-zoxide
@@ -720,10 +720,32 @@
      default))
  '(display-time-24hr-format t)
  '(large-file-warning-threshold nil)
- '(package-selected-packages nil)
+ '(package-selected-packages
+   '(0blayout 0x0 ace-window afternoon-theme ag ample-theme arduino-mode
+	      aria2 benchmark-init blimp bqn-mode
+	      color-theme-sanityinc-tomorrow consult-zoxide corfu
+	      darktooth-theme deft dired-single easysession
+	      embark-consult evil exec-path-from-shell eziam-themes f
+	      fzf ghostel gnu-elpa-keyring-update gptel-agent
+	      gptel-inline haskell-mode haskell-ts-mode howm hydra
+	      i-ching iedit j-mode key-assist kv magit marginalia
+	      markdown-mode markdown-ts-mode material-theme meow
+	      monokai-theme multi-vterm nimbus-theme nov nova-theme
+	      org-roam pdf-tools phoenix-dark-mono-theme pyim-basedict
+	      qrencode quelpa-use-package queue ragmacs register-jump
+	      rg sexy-monochrome-theme sicp sml-mode solarized-theme
+	      tao-theme tsc typescript-mode undo-fu vc-use-package
+	      vertico-prescient vlf vundo w3m websocket wgrep-ag zoom
+	      zoutline zoxide))
  '(package-vc-selected-packages
    '((ragmacs :vc-backend Git :url
 	      "https://github.com/positron-solutions/ragmacs"))))
 (put 'scroll-left 'disabled nil)
 (put 'magit-diff-edit-hunk-commit 'disabled nil)
 
+(custom-set-faces
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ )
