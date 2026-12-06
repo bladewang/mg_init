@@ -299,6 +299,7 @@
   (defun embark-which-key-indicator ()
     "使用 which-key 显示 Embark 动作菜单。"
     (require 'which-key)
+    (define-key which-key-mode-map (kbd "C-h") nil)
     (lambda (&optional keymap targets prefix)
       (if (null keymap)
           (which-key--hide-popup-ignore-command)
