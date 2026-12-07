@@ -328,10 +328,8 @@
 ;; 桥接插件：让 Embark 能够彻底理解 Consult 产生的数据结构
 (use-package embark-consult
   :ensure t
-
   :after (embark consult)
-  :hook
-  (embark-collect-mode . consult-preview-at-point-mode))
+  )
 
 ;; =====================================================================
 ;; 6. 原地批量编辑支持：Wgrep
