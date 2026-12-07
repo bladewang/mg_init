@@ -720,7 +720,7 @@
    '(0blayout 0x0 ace-window afternoon-theme ag ample-theme arduino-mode
 	      aria2 benchmark-init blimp bqn-mode
 	      color-theme-sanityinc-tomorrow consult-zoxide corfu
-	      darktooth-theme deft dired-single dirvish easysession
+	      darktooth-theme deft dired-single easysession
 	      embark-consult evil exec-path-from-shell eziam-themes f
 	      fzf ghostel gnu-elpa-keyring-update gptel-agent
 	      gptel-inline haskell-mode haskell-ts-mode howm hydra
