@@ -290,6 +290,9 @@
          (;; use below key binding, or just press `q` in embark menu first to get the same effect
 	  "C-M-o" . my/embark-act-stay))
 
+  :init
+  (setq which-key-use-C-h-commands nil)  ;; fix C-h to call help
+
   :config
   (defun my/embark-act-stay ()
     (interactive)
