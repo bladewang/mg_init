@@ -79,7 +79,6 @@
 
 (use-package exec-path-from-shell
   :ensure t  ;; 确保该包被安装
-  :pin melpa
   :config
   (exec-path-from-shell-initialize)
 
@@ -100,7 +99,6 @@
 
 (use-package vertico
   :ensure t
-  :pin melpa
   :init
   (vertico-mode 1)
   :config
@@ -151,7 +149,6 @@
 ;; =====================================================================
 (use-package orderless
   :ensure t
-  :pin melpa
   :config
   ;; 开启快捷键前缀/后缀微调匹配模式（无需全局切换，针对单个词即时生效）
   (setq orderless-style-dispatchers
@@ -208,7 +205,7 @@
 ;; =====================================================================
 (use-package marginalia
   :ensure t
-  :pin melpa
+
   :init
   ;; 开启后，M-x 会在右侧显示快捷键和文档，C-x C-f 会显示文件权限和大小
   (marginalia-mode 1)
@@ -268,7 +265,7 @@
 
 (use-package consult-zoxide
   :ensure t
-  :pin melpa
+
   :defer
   )
 
@@ -331,7 +328,7 @@
 ;; 桥接插件：让 Embark 能够彻底理解 Consult 产生的数据结构
 (use-package embark-consult
   :ensure t
-  :pin melpa
+
   :after (embark consult)
   :hook
   (embark-collect-mode . consult-preview-at-point-mode))
@@ -354,14 +351,14 @@
   (define-key ctl-x-r-map "j" 'register-jump))
 
 (use-package j-mode
-  :pin melpa
+
   :defer t
   :config
   ;; for j90x
   (setq j-console-cmd "jconsole"))
 
 (use-package gptel
-  :pin melpa
+
   :defer t
   :init
   (setq my-gptel-conf "~/gptel/gptel.el")
@@ -378,7 +375,7 @@
    ("C-c g h" . gptel-highlight-mode)))
 
 (use-package gptel-agent
-  :pin melpa
+
   :defer t
   :config
   ;; websearch use eww default search setting
@@ -393,7 +390,7 @@
   (("C-c g  a" . gptel-agent)))
 
 (use-package gptel-inline
-  :pin melpa
+
   :defer t
   :bind
   ("C-c g i" . gptel-inline)
@@ -410,7 +407,7 @@
 
 (use-package magit
   :defer t
-  :pin melpa)
+  )
 
 (use-package ghostel
   :defer t
@@ -435,7 +432,6 @@
 
 (use-package vterm
   :defer t
-  :pin melpa
   :init
   (setq vterm-max-scrollback 100000)
   :bind*
@@ -450,7 +446,6 @@
 (use-package howm
   :ensure t
   :defer t
-  :pin melpa
   :init
   ;; Use the_silvers_searcher as grep
   (setq howm-view-use-grep t)
@@ -468,20 +463,18 @@
 (use-package bqn-mode
   :ensure t
   :defer t
-  :pin melpa
   :init
   :custom-face
   (bqn-default ((t (:family "Iosevka")))))
 
 (use-package nov
   :defer t
-  :pin melpa
   :init
   (add-to-list 'auto-mode-alist '("\\.epub\\'" . nov-mode)))
 
 (use-package easysession
   :defer t
-  :pin melpa)
+  )
 
 (use-package meow-keymap
   :defer t
@@ -727,7 +720,7 @@
    '(0blayout 0x0 ace-window afternoon-theme ag ample-theme arduino-mode
 	      aria2 benchmark-init blimp bqn-mode
 	      color-theme-sanityinc-tomorrow consult-zoxide corfu
-	      darktooth-theme deft dired-single easysession
+	      darktooth-theme deft dired-single dirvish easysession
 	      embark-consult evil exec-path-from-shell eziam-themes f
 	      fzf ghostel gnu-elpa-keyring-update gptel-agent
 	      gptel-inline haskell-mode haskell-ts-mode howm hydra
