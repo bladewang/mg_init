@@ -644,6 +644,7 @@
     aria2                 ;aria2c commandline tool from Emacs.
     zoxide                ;Find file by zoxide
     ;picpocket            ;Image browser, with particular support for tag edit & filter
+    base16-theme          ;base16-grayscale-dark
  ))
 
 (defun my/packages-not-installed (pkgs)
