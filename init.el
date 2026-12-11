@@ -410,7 +410,7 @@
 (use-package ghostel
   :defer t
   :config
-  (let* ((font-family "Sarasa Term Slab HC")
+  (let* ((font-family "Sarasa Fixed Slab HC")
          (term-font (font-spec :family font-family))
          ;; 1. 基于目标字体创建独立的 fontset
          (ghostel-fontset (create-fontset-from-fontset-spec
