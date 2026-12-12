@@ -500,7 +500,9 @@
   (setq vundo-compact-display nil))
 
 (use-package avy
-  :bind ("C-c a w" . avy-goto-word-0)
+  :bind
+  ("C-c w" . avy-goto-word-0)
+  ("C-c z" . consult-zoxide)
   )
 
 (use-package ace-window
