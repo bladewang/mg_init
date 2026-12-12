@@ -499,6 +499,10 @@
   :config
   (setq vundo-compact-display nil))
 
+(use-package avy
+  :bind ("C-c a w" . avy-goto-word-0)
+  )
+
 (use-package ace-window
   :ensure t
   :defer t
