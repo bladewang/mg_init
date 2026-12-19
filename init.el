@@ -502,6 +502,7 @@
 (use-package avy
   :bind
   ("C-c w" . avy-goto-word-0)
+  ("C-c l" . avy-goto-line)
   ("C-c z" . consult-zoxide)
   )
 
